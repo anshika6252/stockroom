@@ -1,0 +1,83 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Stockroom • Operations</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f6f1;color:#182f27;font:15px Arial,sans-serif}header,nav,.row,.tools,form{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{background:#11392e;color:white;padding:18px 5%;gap:35px}.logo{font:bold 24px Georgia;letter-spacing:-1px}.logo:before{content:'◈';color:#d2fa79;margin-right:8px}nav button,header button{background:none;color:#ceded6;border:none}button.active{color:#d2fa79;background:#245042}main{width:90%;max-width:1320px;margin:34px auto}.row{justify-content:space-between}h1{font:normal 40px Georgia;letter-spacing:-1.7px;margin:10px 0 20px}h2{font-size:18px;margin:0 0 18px}small,label,th{color:#65736c;font-size:13px}button,a,input,select{font:inherit;color:inherit;border:1px solid #d8dfd8;background:white;border-radius:9px;padding:11px 15px;text-decoration:none}button,a{cursor:pointer;font-weight:500;font-size:14px}button:hover,a:hover{filter:brightness(.93)}.primary{background:#164839;color:white;border-color:transparent}.lime{background:#d2fa79;color:#173b2e;border:none}input{min-width:0}form input{flex:1}article,dialog{background:white;border:1px solid #dfe4dc;border-radius:16px;padding:22px}dialog{width:min(440px,94%);color:inherit}dialog::backdrop{background:#102c2566}label,input,select{display:block;width:100%}label input,label select{margin:7px 0 14px;font-size:16px}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin:20px 0}.value{font:34px Georgia;margin-top:10px}.grid article:first-child{background:#174c3c;color:white}.grid article:first-child small{color:#dcf6da}.charts{grid-template-columns:1.55fr 1fr}.bar{display:grid;grid-template-columns:40% 1fr 50px;align-items:center;gap:12px;font-size:14px;margin:15px 0}.bar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bar i{background:#399271;height:14px;border-radius:4px}.bar b{text-align:right}.tag{display:inline-block;padding:5px 10px;border-radius:30px;font-size:12px;background:#e0f4e7;color:#175a40}.low{background:#fff0d8;color:#975416}.zero{background:#ffe4db;color:#ad3925}table{width:100%;border-collapse:collapse;text-align:left;font-size:14px}td,th{border-bottom:1px solid #edf0ea;padding:12px 9px}td img{width:55px;height:44px;object-fit:contain;background:#f6f6f4;border-radius:8px}td button{padding:7px}#prompt{background:white;border:1px solid #d4ddd4;padding:8px 10px 8px 18px;border-radius:14px;color:#1e5c46}#prompt input{border:none}#notice{background:#143e33;color:white;padding:16px;position:fixed;bottom:24px;left:5%;border-radius:12px;z-index:9}#login{min-height:100vh;display:grid;place-items:center;background:#e7ebdf}.split{display:grid;grid-template-columns:1fr 1fr;max-width:940px;width:92%;background:white;border-radius:24px;overflow:hidden}.split>div{padding:clamp(24px,5vw,65px)}.art{background:#123d30;color:white;display:flex;flex-direction:column;justify-content:space-between;gap:40px}.art svg{width:100%}pre{overflow:auto;background:#112f27;color:#cdf998;padding:18px;border-radius:10px;max-height:380px;white-space:pre-wrap;overflow-wrap:anywhere}#search{width:230px}#login button{width:100%;padding:15px}p{line-height:1.6} [hidden]{display:none!important}@media(max-width:840px){.split,.charts{grid-template-columns:1fr}.art svg,.art small{display:none}.grid:not(.charts){grid-template-columns:1fr 1fr}header{gap:10px}article{padding:14px}.value{font-size:25px}nav{gap:0}nav button{padding:8px}#prompt{padding:5px;gap:3px}#prompt input{font-size:13px;padding:9px}h1{font-size:32px}main{margin:20px auto}}
+</style>
+<section id=login><div class=split><div class=art><div class=logo>Stockroom</div>
+<svg viewBox="0 0 320 220" fill="none" stroke="#d5fc86" stroke-width="2"><defs><g id=box><path fill="#225644" d="M0 32 56 0 112 32V96L56 128 0 96Z"/><path d="M0 32 56 64 112 32M56 64V128"/><path fill="#d5fc86" d="M22 19 34 12 90 44V68L78 75V51Z"/><path d="M10 78 36 93M10 84 27 94"/></g></defs><use href="#box" x="45" y="49"/><use href="#box" x="158" y="49"/><use href="#box" x="101" y="82"/><use href="#box" x="101" y="15"/></svg>
+<small style="color:#c9dbd3">Inventory & sales operations</small></div>
+<div><h1>Welcome back</h1><p>Sign in to your inventory workspace.</p><form id=signin style="display:block"><label>Account<select id=role><option>Admin</option><option value=Manager>Inventory Manager</option><option>Analyst</option></select></label><label>Password<input required id=pw type=password autocomplete=current-password></label><button class=primary>Sign in &nbsp; →</button></form><p id=err></p></div></div></section>
+<section id=workspace hidden><header><div class=logo>Stockroom</div><nav id=nav></nav><span style="margin-left:auto" id=user></span><button onclick="logout()">Sign out</button></header>
+<main><div class=row><div><small id=brand></small><h1 id=heading></h1></div><div class=tools id=tools></div></div>
+<form id=prompt><b>✦</b><input id=q required aria-label="Command" placeholder="Try “Show low stock” or “Sales dashboard”"><button type=button onclick="help.showModal()">?</button><button class=primary>Run ↵</button></form>
+<div id=view></div></main></section>
+<dialog id=help><h2>Try a command</h2><p>Use these formats. Replace TEST1 with a SKU.</p><pre>Add TEST1 "Trail shoe" price 95 stock 12
+Show TEST1
+Set TEST1 stock to 24
+Delete TEST1
+Upload inventory
+Download sales xlsx
+Sales dashboard
+Inventory dashboard
+Show low stock
+Show all</pre><button onclick="help.close()">Close</button></dialog>
+<dialog id=modal><h2 id=title></h2><form id=editor></form><p id=issue></p><button onclick="modal.close()">Cancel</button></dialog>
+<input type=file id=file hidden accept=".xlsx,.csv"><div id=notice hidden></div>
+<script>
+const $=id=>document.getElementById(id),esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'),money=n=>n.toLocaleString('en-US',{style:'currency',currency:'USD',maximumFractionDigits:2,minimumFractionDigits:Number.isInteger(n)?0:2})
+let rows=[],roleName='',page='Overview',term='',timer,token=''
+function say(s){$('notice').textContent=s;$('notice').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('notice').hidden=true,4000)}
+async function api(path,data,method,headers={}){
+let form=data instanceof FormData
+let r=await fetch(path,{method:method||(data?'POST':'GET'),headers:{...(form?{'X-Stockroom':'1'}:{'Content-Type':'application/json'}),...headers},body:form?data:data?JSON.stringify(data):undefined})
+let a=await r.json().catch(()=>({}))
+if(!r.ok)throw Error(a.error||({401:'Check your credentials or sign in again.',403:'This role cannot perform that action.'}[r.status])||'Request failed '+r.status)
+return a}
+$('signin').onsubmit=async e=>{e.preventDefault();try{await api('/login',{role:$('role').value,password:$('pw').value});$('pw').value='';await load()}catch(e){$('err').textContent=e.message}}
+async function logout(){await api('/logout',{});location.reload()}
+async function load(){let a=await api('/data');rows=a.rows;roleName=a.role;$('brand').textContent=a.brand+'   /   Sample inventory & sales';$('user').textContent=roleName;$('login').hidden=true;$('workspace').hidden=false;draw()}
+load().catch(()=>{})
+function go(p,t=''){page=p;term=t;draw()}
+function draw(){
+let admin=roleName==='Admin',write=roleName!=='Analyst'
+$('nav').innerHTML=['Overview','Inventory','Sales','Agents','Files'].map(p=>`<button class="${p===page?'active':''}" onclick="go('${p}')">${p}</button>`).join('')
+$('heading').textContent=page==='Overview'?'Business overview':page
+$('tools').innerHTML=['Agents','Files'].includes(page)?'':`<a href="/export/xlsx">↓ Export Excel</a>`+(write?`<button onclick="$('file').click()">↑ Import</button><button class=primary onclick="edit()">＋ Add product</button>`:'')
+let v=$('view')
+if(page==='Files'){v.innerHTML=`<article style="margin-top:24px"><h2>Inventory & sales</h2><div class=tools><a href="/files/upload.xlsx">Sample Excel file</a><a href="/export/csv">Export CSV</a><a href="/export/xlsx">Export Excel</a></div><p>Imports replace matching SKUs and add new ones. Columns are sku, name, price, stock and sold.</p></article>`+(admin?`<article style="margin-top:18px"><h2>Project downloads</h2><p>Available on the hosted preview. Save both files before the preview expires. Export your current records separately.</p><div class=tools><a class=primary href="/files/Stockroom.zip">Download source ZIP</a><a href="/files/Demo.mp4">Download demo video</a></div></article>`:'');return}
+if(page==='Agents'){v.innerHTML=`<article style="margin-top:24px"><h2>Agent console</h2><form id=agent><input required type=password id=key placeholder="Agent API key"><button class=primary>Get token</button></form><p id=scope></p><div class=tools><input style="width:190px" id=sku placeholder="Optional SKU"><button onclick="probe('inventory')">GET inventory</button><button onclick="probe('sales')">GET sales</button><button onclick="probe('tools/list')">MCP tools/list</button><button onclick="probe('tools/call')">MCP inventory</button></div><pre id=result>Authenticate with a separate agent key to start.</pre></article>`;$('agent').onsubmit=async e=>{e.preventDefault();token='';try{let a=await api('/agent/login',{key:$('key').value});token=a.token;$('scope').textContent=a.scope+' · Token valid for 1 hour';$('result').textContent='Connected'}catch(e){$('result').textContent=e.message}$('key').value=''};return}
+let sum=f=>rows.reduce((n,r)=>n+f(r),0),low=rows.filter(r=>r.stock<10),sold=page==='Sales'
+let stats=[['Sales revenue',money(sum(r=>r.price*r.sold))],['Units sold',sum(r=>r.sold)],['Units on hand',sum(r=>r.stock)],['Below 10 units',low.length+' SKUs']]
+let top=[...rows].sort((a,b)=>sold?b.price*b.sold-a.price*a.sold:b.sold-a.sold).slice(0,5),metric=r=>sold?r.price*r.sold:r.sold
+v.innerHTML=`<div class=grid>${stats.map(([k,n])=>`<article><small>${k}</small><div class=value>${n.toLocaleString()}</div></article>`).join('')}</div>`+(page==='Inventory'?'':`<div class="grid charts"><article><h2>Top products by ${sold?'revenue':'units sold'}</h2>${top.map(r=>`<div class=bar><span title="${esc(r.name)}">${esc(r.name)}</span><i style="width:${metric(r)*100/(metric(top[0])||1)}%"></i><b>${sold?money(metric(r)):r.sold}</b></div>`).join('')}</article><article><h2>Stock health</h2>${[['In stock',rows.length-low.length,''],['Low stock',low.filter(r=>r.stock).length,'low'],['Out of stock',low.filter(r=>!r.stock).length,'zero']].map(([k,n,c])=>`<p class=row><span class="tag ${c}">${k}</span><b>${n} SKUs</b></p>`).join('')}<button onclick="go('Inventory','low stock')">Review low stock →</button></article></div>`)+`<article><div class=row><h2 id=count></h2><input id=search type=search placeholder="Search name or SKU" value="${esc(term)}"></div><div style="overflow:auto"><table><thead><tr><th colspan=2>Product</th><th>Price</th><th>On hand</th><th>Sold</th><th>Revenue</th><th></th></tr></thead><tbody id=body></tbody></table></div></article>`
+$('search').oninput=e=>{term=e.target.value;table()};table()
+}
+function table(){
+let list=rows.filter(r=>term==='low stock'?r.stock<10:(r.name+' '+r.sku).toLowerCase().includes(term.toLowerCase()))
+if(page==='Sales')list.sort((a,b)=>b.price*b.sold-a.price*a.sold)
+$('count').textContent='Products ('+list.length+')'
+$('body').innerHTML=list.map(r=>`<tr><td>${r.image.startsWith('https://')?`<img loading=lazy alt="" onerror="this.hidden=true" src="${esc(r.image)}">`:'◈'}</td><td style="min-width:190px">${esc(r.name)}<br><small>${r.sku}</small></td><td>${money(r.price)}</td><td><span class="tag ${!r.stock?'zero':r.stock<10?'low':''}">${r.stock}</span></td><td>${r.sold}</td><td>${money(r.price*r.sold)}</td><td>${roleName==='Analyst'?'':`<button onclick="edit('${r.sku}')">Edit</button> `}${roleName==='Admin'?`<button onclick="removeItem('${r.sku}')">Delete</button>`:''}</td></tr>`).join('')||'<tr><td colspan=7>No matching products</td></tr>'
+}
+async function commit(path,r){await api(path,r);term='';await load();say(r.sku+' saved')}
+function edit(sku){
+let r=rows.find(x=>x.sku===sku)||{sold:0}
+$('title').textContent=sku?'Edit product':'Add product';$('issue').textContent=''
+$('editor').innerHTML=['sku','name','price','stock','sold'].map(k=>`<label>${k.toUpperCase()}<input required name="${k}" value="${esc(r[k]??'')}" ${k==='sku'&&sku?'readonly':''}></label>`).join('')+'<button class=primary>Save product</button>'
+$('editor').onsubmit=async e=>{e.preventDefault();try{await commit('/save',{...Object.fromEntries(new FormData(e.target)),edit:!!sku});$('modal').close()}catch(e){$('issue').textContent=e.message}};$('modal').showModal()}
+async function removeItem(sku){if(confirm('Delete '+sku+' permanently?'))try{await api('/delete',{sku});await load();say(sku+' deleted')}catch(e){say(e.message)}}
+$('file').onchange=async e=>{let f=e.target.files[0];if(!f||!confirm('Import '+f.name+' and replace matching SKUs?'))return;let b=new FormData();b.append('file',f);try{let a=await api('/import',b);go('Inventory');await load();say(a.count+' records imported')}catch(e){say(e.message)}finally{e.target.value=''}}
+$('prompt').onsubmit=async e=>{e.preventDefault();let s=$('q').value.trim(),m
+try{
+if(/^upload|^import/i.test(s))$('file').click()
+else if(/^download|^export/i.test(s))location.href='/export/'+(/csv/i.test(s)?'csv':'xlsx')
+else if(/low stock/i.test(s))go('Inventory','low stock')
+else if(/sales dashboard/i.test(s))go('Sales')
+else if(/inventory dashboard|show all/i.test(s))go('Inventory')
+else if(m=s.match(/^add (\S+) "(.+)" price ([\d.]+) stock (\d+)$/i))await commit('/save',{sku:m[1],name:m[2],price:m[3],stock:m[4],sold:0})
+else if(m=s.match(/^set (\S+) (stock|sold|price) to ([\d.]+)$/i)){let r=rows.find(r=>r.sku===m[1].toUpperCase());if(!r)throw Error('Unknown SKU');await commit('/save',{...r,edit:true,[m[2].toLowerCase()]:m[3]})}
+else if(m=s.match(/^delete (\S+)$/i))await removeItem(m[1].toUpperCase())
+else if(m=s.match(/^show (.+)$/i))go('Inventory',m[1])
+else $('help').showModal()
+}catch(e){say(e.message)}}
+async function probe(method){let sku=$('sku').value.toUpperCase(),headers={Authorization:'Bearer '+token,Accept:'application/json, text/event-stream'}
+try{let a=method.startsWith('tools')?await api('/mcp',{jsonrpc:'2.0',id:1,method,params:method==='tools/call'?{name:'inventory',arguments:{sku}}:{}},'POST',headers):await api('/agent/'+method+'?sku='+encodeURIComponent(sku),null,'GET',headers);$('result').textContent=JSON.stringify(a,null,2)}catch(e){$('result').textContent=e.message}}
+</script></html>
